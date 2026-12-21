@@ -14,3 +14,10 @@ def test_find_existing_account():
 
 def test_unknown_account_returns_nothing():
     assert find_account(_db(), "acc-404") == []
+
+
+def test_sql_injection_attempt_is_neutralized():
+    db = _db()
+    # Attempting SQL injection like ' OR '1'='1 should return no results (or literal match) instead of all accounts
+    res = find_account(db, "acc-1' OR '1'='1")
+    assert res == []

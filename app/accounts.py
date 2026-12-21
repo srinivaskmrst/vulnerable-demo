@@ -19,6 +19,6 @@ def add_account(conn: sqlite3.Connection, account_id: str, owner: str, balance: 
 
 
 def find_account(conn: sqlite3.Connection, account_id: str):
-    # VULNERABLE (CWE-89): account_id comes from the request path and is concatenated into SQL.
-    query = "SELECT id, owner, balance FROM accounts WHERE id = '" + account_id + "'"
-    return conn.execute(query).fetchall()
+    # SECURE (CWE-89): use parameterized query to prevent SQL injection.
+    query = "SELECT id, owner, balance FROM accounts WHERE id = ?"
+    return conn.execute(query, (account_id,)).fetchall()
