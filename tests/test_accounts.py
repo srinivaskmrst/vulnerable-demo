@@ -14,3 +14,11 @@ def test_find_existing_account():
 
 def test_unknown_account_returns_nothing():
     assert find_account(_db(), "acc-404") == []
+
+
+def test_sql_injection_attempt_returns_nothing():
+    # Regression test for CWE-89: passing SQL payload should not bypass authentication or leak data.
+    db = _db()
+    malicious_input = "' OR '1'='1"
+    res = find_account(db, malicious_input)
+    assert res == []
