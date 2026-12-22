@@ -14,4 +14,8 @@ def read_statement(filename: str, base_dir: Path = STATEMENTS_DIR) -> str:
     # VULNERABLE (CWE-22): filename comes from the ?file= query parameter and is joined
     # to the statements folder without checking that the result stays inside it.
     path = base_dir / filename
+    resolved_path = path.resolve()
+    if not resolved_path.is_relative_to(base_dir):
+        raise ValueError(f"Attempted path traversal: {filename}")
+    path = resolved_path
     return path.read_text(encoding="utf-8")
