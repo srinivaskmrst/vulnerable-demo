@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 
 from app.statements import read_statement
 
@@ -10,3 +11,13 @@ def test_reads_a_statement(tmp_path: Path) -> None:
 
 def test_reads_the_bundled_statement() -> None:
     assert "November 2026" in read_statement("2026-11.txt")
+
+
+def test_path_traversal_prevention(tmp_path: Path) -> None:
+    sub = tmp_path / "subdir"
+    sub.mkdir()
+    secret = tmp_path / "secret.txt"
+    secret.write_text("SECRET_DATA", encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        read_statement("../secret.txt", base_dir=sub)
